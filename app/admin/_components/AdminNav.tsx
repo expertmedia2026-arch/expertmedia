@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 const adminLinks = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/users', label: 'Users' },
+  { href: '/hr', label: 'HR Dashboard' },
   { href: '/admin/team', label: 'Our Team' },
   { href: '/admin/alumni', label: 'Our Alumni' },
   { href: '/admin/clients', label: 'Clients' },
@@ -19,6 +20,7 @@ const adminLinks = [
 const staffLinks = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/users', label: 'Users' },
+  { href: '/hr', label: 'HR Dashboard' },
   { href: '/admin/team', label: 'Our Team' },
   { href: '/admin/alumni', label: 'Our Alumni' },
   { href: '/admin/clients', label: 'Clients' },
@@ -40,7 +42,12 @@ export function AdminNav({ role: roleProp, userCount }: { role?: string; userCou
   const pathname = usePathname();
 
   const effectiveRole = roleProp || 'ADMIN';
-  const roleLinks = effectiveRole === 'CLIENT' ? clientLinks : (effectiveRole === 'MANAGER' || effectiveRole === 'STAFF') ? staffLinks : adminLinks;
+  const roleLinks =
+    effectiveRole === 'CLIENT'
+      ? clientLinks
+      : effectiveRole === 'ADMIN'
+        ? adminLinks
+        : staffLinks;
 
   return (
     <nav className="flex flex-col gap-1 text-sm mt-10">

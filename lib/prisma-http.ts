@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
+import { friendlyErrorMessage } from '@/lib/friendly-error';
 
 /** Map Prisma / driver connection failures to a JSON 503 for API routes. */
 export function dbUnreachableResponse(e: unknown): NextResponse | null {
@@ -42,4 +43,27 @@ export function dbUnreachableResponse(e: unknown): NextResponse | null {
     );
   }
   return null;
+}
+
+/** Prefer a short JSON error over raw Prisma / Turbopack dumps. */
+export function apiErrorResponse(e: unknown, fallback = 'Server error', status = 500): NextResponse {
+  const unreachable = dbUnreachableResponse(e);
+  if (unreachable) return unreachable;
+
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+    return NextResponse.json({ message: 'A user with this email already exists.', code: 'CONFLICT' }, { status: 409 });
+  }
+
+  if (e instanceof Prisma.PrismaClientValidationError) {
+    return NextResponse.json(
+      { message: friendlyErrorMessage(e.message, 'Invalid data was sent. Check the form and try again.'), code: 'VALIDATION' },
+      { status: 400 },
+    );
+  }
+
+  console.error(e);
+  return NextResponse.json(
+    { message: friendlyErrorMessage(e, fallback), code: 'SERVER_ERROR' },
+    { status },
+  );
 }

@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth';
-import { Prisma } from '@prisma/client';
 import path from 'path';
 import { saveUploadedFile } from '@/lib/server-media';
+import { apiErrorResponse, dbUnreachableResponse } from '@/lib/prisma-http';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const users = await prisma.user.findMany({
-    select: { id: true, name: true, email: true, role: true, status: true, createdAt: true, imageUrl: true },
-    orderBy: { createdAt: 'desc' },
-  });
-  return NextResponse.json(users);
+  try {
+    const users = await prisma.user.findMany({
+      where: { role: { not: 'CLIENT' } },
+      select: { id: true, name: true, email: true, role: true, status: true, createdAt: true, imageUrl: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return NextResponse.json(users);
+  } catch (e: unknown) {
+    return apiErrorResponse(e, 'Failed to load users');
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -37,7 +42,8 @@ export async function POST(req: NextRequest) {
     }
 
     name = name || email;
-    const role = (['ADMIN', 'MANAGER', 'STAFF', 'CLIENT'].includes(rawRole) ? rawRole : 'STAFF') as 'ADMIN' | 'MANAGER' | 'STAFF' | 'CLIENT';
+    const role = (['ADMIN', 'MANAGER', 'STAFF', 'HR', 'CLIENT'].includes(rawRole) ? rawRole : 'STAFF') as
+      'ADMIN' | 'MANAGER' | 'STAFF' | 'HR' | 'CLIENT';
 
     if (!email || !password) {
       return NextResponse.json({ message: 'Email and password required' }, { status: 400 });
@@ -59,27 +65,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(user, { status: 201 });
   } catch (e: unknown) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-      return NextResponse.json({ message: 'A user with this email already exists' }, { status: 409 });
-    }
-    const msg = e instanceof Error ? e.message : String(e);
-    if (
-      msg.includes('P1001') ||
-      msg.includes("Can't reach database") ||
-      e instanceof Prisma.PrismaClientInitializationError
-    ) {
-      return NextResponse.json(
-        {
-          message:
-            'Cannot reach the database (Neon). Check DATABASE_URL, sslmode=require, and that your Neon project is active.',
-          code: 'DB_UNREACHABLE',
-        },
-        { status: 503 },
-      );
-    }
-    console.error('POST /api/users', e);
-    return NextResponse.json({ message: msg || 'Server error' }, { status: 500 });
+    const unreachable = dbUnreachableResponse(e);
+    if (unreachable) return unreachable;
+    return apiErrorResponse(e, 'Failed to create user');
   }
 }
-
-

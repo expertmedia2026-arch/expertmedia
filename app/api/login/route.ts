@@ -16,8 +16,10 @@ export async function POST(req: NextRequest) {
     if (user) {
       const ok = await verifyPassword(password, user.passwordHash);
       if (!ok) return NextResponse.json({ message: 'Invalid credentials' }, { status: 401 });
-      const res = NextResponse.json({ redirectTo: '/admin' }, { status: 200 });
-      res.cookies.set('role', String(user.role || 'ADMIN'), { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
+      const role = String(user.role || 'ADMIN');
+      const redirectTo = role === 'HR' ? '/hr' : '/admin';
+      const res = NextResponse.json({ redirectTo }, { status: 200 });
+      res.cookies.set('role', role, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
       res.cookies.set('userEmail', user.email, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
       return res;
     }

@@ -11,6 +11,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const store = await cookies();
   const role = store.get('role')?.value;
   const userEmail = store.get('userEmail')?.value?.toLowerCase() || '';
+  if (role === 'HR') {
+    redirect('/hr');
+  }
   if (role !== 'ADMIN' && role !== 'CLIENT' && role !== 'STAFF' && role !== 'MANAGER') {
     redirect('/login');
   }

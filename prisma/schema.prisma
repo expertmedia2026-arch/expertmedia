@@ -20,6 +20,7 @@ enum Role {
   ADMIN
   MANAGER
   STAFF
+  HR
   CLIENT
 }
 

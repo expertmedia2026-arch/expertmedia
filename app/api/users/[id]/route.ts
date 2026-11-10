@@ -4,8 +4,17 @@ import { hashPassword } from '@/lib/auth';
 import type { Prisma } from '@prisma/client';
 import path from 'path';
 import { saveUploadedFile, deleteStoredFile } from '@/lib/server-media';
+import { apiErrorResponse } from '@/lib/prisma-http';
 
 export const runtime = 'nodejs';
+
+const ALLOWED_ROLES = ['ADMIN', 'MANAGER', 'STAFF', 'HR', 'CLIENT'] as const;
+type AllowedRole = (typeof ALLOWED_ROLES)[number];
+
+function parseRole(value: unknown): AllowedRole | null {
+  if (typeof value !== 'string') return null;
+  return (ALLOWED_ROLES as readonly string[]).includes(value) ? (value as AllowedRole) : null;
+}
 
 export async function DELETE(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -15,8 +24,7 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
     await prisma.user.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (e: unknown) {
-    const message = e instanceof Error ? e.message : 'Server error';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Failed to delete user');
   }
 }
 
@@ -28,7 +36,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       const form = await req.formData();
       const name = form.get('name') as string | null;
       const email = form.get('email') as string | null;
-      const role = form.get('role') as 'ADMIN' | 'MANAGER' | 'STAFF' | 'CLIENT' | null;
+      const rawRole = form.get('role');
       const status = form.get('status') as 'ACTIVE' | 'INVITED' | 'SUSPENDED' | 'DISABLED' | null;
       const password = form.get('password') as string | null;
       const avatar = form.get('avatar');
@@ -36,7 +44,13 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       const data: Prisma.UserUpdateInput = {};
       if (name !== null) data.name = name;
       if (email !== null) data.email = email;
-      if (role !== null) data.role = role;
+      if (rawRole !== null) {
+        const role = parseRole(rawRole);
+        if (!role) {
+          return NextResponse.json({ message: 'Invalid role selected.', code: 'VALIDATION' }, { status: 400 });
+        }
+        data.role = role;
+      }
       if (status !== null) data.status = status;
       if (password) data.passwordHash = await hashPassword(password);
 
@@ -63,13 +77,19 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     }
 
     const body = await req.json();
-    const { name, email, role, status, password } = body as {
-      name?: string; email?: string; role?: 'ADMIN' | 'MANAGER' | 'STAFF' | 'CLIENT'; status?: 'ACTIVE' | 'INVITED' | 'SUSPENDED' | 'DISABLED'; password?: string;
+    const { name, email, role: rawRole, status, password } = body as {
+      name?: string; email?: string; role?: string; status?: 'ACTIVE' | 'INVITED' | 'SUSPENDED' | 'DISABLED'; password?: string;
     };
     const data: Prisma.UserUpdateInput = {};
     if (name !== undefined) data.name = name;
     if (email !== undefined) data.email = email;
-    if (role !== undefined) data.role = role;
+    if (rawRole !== undefined) {
+      const role = parseRole(rawRole);
+      if (!role) {
+        return NextResponse.json({ message: 'Invalid role selected.', code: 'VALIDATION' }, { status: 400 });
+      }
+      data.role = role;
+    }
     if (status !== undefined) data.status = status;
     if (password) data.passwordHash = await hashPassword(password);
 
@@ -80,9 +100,6 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     });
     return NextResponse.json(user);
   } catch (e: unknown) {
-    const message = e instanceof Error ? e.message : 'Server error';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Failed to update user');
   }
 }
-
-
