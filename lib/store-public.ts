@@ -58,7 +58,7 @@ const storeSelect = {
   order: true,
 } as const;
 
-const HOME_STORE_LIMIT = 6;
+const HOME_STORE_LIMIT = 8;
 
 /**
  * Store items for the homepage section — from Neon `Product` (Store model).

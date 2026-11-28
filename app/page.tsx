@@ -239,7 +239,7 @@ export default async function Home() {
               </Link>
             </div>
           ) : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 list-none p-0 m-0">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 list-none p-0 m-0">
               {storeItems.map((p) => (
                 <li key={p.id}>
                   <StoreCard product={p} />
@@ -262,7 +262,7 @@ export default async function Home() {
           <p className="text-gray-700 dark:text-gray-200 text-sm mb-8 max-w-2xl">
             Guiding our mission, values, and long-term strategy.
           </p>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {boardMembers.map((member) => (
               <li
                 key={`board-${member.name}-${member.imageUrl}`}
@@ -274,7 +274,7 @@ export default async function Home() {
                     alt={member.name}
                     fill
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-24 pb-5 px-5">
                     <p className="text-lg font-semibold text-white">{member.name}</p>

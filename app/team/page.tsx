@@ -54,7 +54,7 @@ export default async function TeamPage() {
               Guiding our mission, values, and long-term strategy.
             </p>
           </div>
-          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {boardMembers.map((m) => (
               <li
                 key={`board-${m.name}-${m.imageUrl}`}
@@ -66,7 +66,7 @@ export default async function TeamPage() {
                     alt={m.name}
                     fill
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-24 pb-5 px-5">
                     <p className="text-lg font-semibold text-white">{m.name}</p>
