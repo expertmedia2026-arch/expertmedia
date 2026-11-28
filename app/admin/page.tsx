@@ -116,8 +116,8 @@ export default function AdminOverviewPage() {
         icon: HiBuildingOffice2,
       },
       {
-        href: "/admin/products",
-        label: "Products",
+        href: "/admin/store",
+        label: "Store",
         description: "Catalog & pricing",
         icon: HiCube,
       },

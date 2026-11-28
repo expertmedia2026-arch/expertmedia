@@ -31,14 +31,6 @@ enum UserStatus {
   DISABLED
 }
 
-enum ProjectStatus {
-  PLANNING
-  ACTIVE
-  ON_HOLD
-  COMPLETED
-  CANCELLED
-}
-
 enum TicketStatus {
   OPEN
   IN_PROGRESS
@@ -100,32 +92,11 @@ model Client {
   accountManager   User?   @relation("AccountManagerClients", fields: [accountManagerId], references: [id])
 
   // Relations
-  projects Project[]
-  tickets  Ticket[]
+  tickets Ticket[]
 
   // Indexes
   @@index([name])
   @@index([accountManagerId])
-}
-
-model Project {
-  id          String        @id @default(cuid())
-  name        String
-  description String?
-  status      ProjectStatus @default(PLANNING)
-  startDate   DateTime?
-  endDate     DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-
-  // Relations
-  clientId String
-  client   Client   @relation(fields: [clientId], references: [id])
-  tickets  Ticket[]
-
-  // Indexes
-  @@index([clientId])
-  @@index([status])
 }
 
 model Ticket {
@@ -142,9 +113,6 @@ model Ticket {
   clientId String
   client   Client @relation(fields: [clientId], references: [id])
 
-  projectId String?
-  project   Project? @relation(fields: [projectId], references: [id])
-
   createdById String
   createdBy   User   @relation("TicketCreatedBy", fields: [createdById], references: [id])
 
@@ -153,7 +121,6 @@ model Ticket {
 
   // Indexes
   @@index([clientId])
-  @@index([projectId])
   @@index([status])
   @@index([priority])
   @@index([assignedToId])
@@ -201,13 +168,29 @@ model PasswordResetToken {
   @@index([expiresAt])
 }
 
+enum HeroAlign {
+  LEFT
+  CENTER
+  RIGHT
+}
+
 model HeroImage {
-  id        String   @id @default(cuid())
-  filename  String
-  url       String
-  size      Int?
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
+  id               String    @id @default(cuid())
+  filename         String
+  url              String
+  size             Int?
+  order            Int       @default(0)
+  category         String    @default("")
+  headline         String    @default("Welcome to Expert Media Solutions")
+  body             String    @default("Your trusted IT solutions partner. We help you transform operations with automation, analytics, enablement, and education tailored to your goals.")
+  buttonLabel      String    @default("Find Your Solution")
+  buttonHref       String    @default("#services")
+  buttonEnabled    Boolean   @default(true)
+  secondaryLabel   String    @default("")
+  secondaryHref    String    @default("")
+  secondaryEnabled Boolean   @default(false)
+  align            HeroAlign @default(CENTER)
+  createdAt        DateTime  @default(now())
 }
 
 enum TeamMemberType {
@@ -227,7 +210,7 @@ model TeamMember {
   @@index([memberType, order])
 }
 
-model Product {
+model Store {
   id           String   @id @default(cuid())
   name         String
   description  String   @default("")
@@ -243,6 +226,28 @@ model Product {
 
   @@index([order])
   @@index([featured])
+  @@map("Product") // keep existing Neon table name / data
+}
+
+// Catalog products shown on the public /products page (RobEMS, LapEMS, ...)
+// Mapped to existing ProductLine table so Neon data is kept. Store catalog uses @@map("Product").
+model Products {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   @default("")
+  tagline     String   @default("")
+  description String   @default("")
+  features    Json     @default("[]") // [{ title, description }]
+  imageUrls   String[] @default([])
+  builtFor    String[] @default([])
+  icon        String   @default("robot")
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+  @@map("ProductLine")
 }
 
 model Alumni {

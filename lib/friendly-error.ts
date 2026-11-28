@@ -18,8 +18,12 @@ export function friendlyErrorMessage(raw: unknown, fallback = 'Something went wr
     lower.includes("can't reach database") ||
     lower.includes('database server is unreachable') ||
     lower.includes('db_unreachable') ||
-    lower.includes('kind: closed') ||
-    lower.includes('connection') && (lower.includes('closed') || lower.includes('refused') || lower.includes('reset'))
+    lower.includes('p1001') ||
+    lower.includes('p1017') ||
+    lower.includes('please make sure your database server is running') ||
+    (lower.includes('kind: closed') ||
+      (lower.includes('connection') &&
+        (lower.includes('closed') || lower.includes('refused') || lower.includes('reset'))))
   ) {
     return 'Cannot reach the database right now. Check your connection, wait a moment if Neon is waking up, and try again.';
   }
@@ -42,8 +46,14 @@ export function friendlyErrorMessage(raw: unknown, fallback = 'Something went wr
     return 'A user with that email already exists.';
   }
 
-  // Strip Turbopack / Prisma invocation dumps down to the last useful sentence
-  if (msg.includes('Invalid `') || msg.includes('__TURBOPACK__') || msg.includes('prisma.user.')) {
+  // Strip Turbopack / Prisma invocation dumps down to the useful part
+  if (
+    msg.includes('Invalid `') ||
+    msg.includes('__TURBOPACK__') ||
+    /prisma\.\w+\./i.test(msg)
+  ) {
+    const reach = msg.match(/Can't reach database server[^\n]*/i)?.[0];
+    if (reach) return friendlyErrorMessage(reach, fallback);
     const expected = msg.match(/Invalid value for argument `(\w+)`[^\n.]*/i)?.[0];
     if (expected) return friendlyErrorMessage(expected, fallback);
     const short = msg.match(/Expected \w+\.?/i)?.[0];

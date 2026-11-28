@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/app/_components/CartProvider';
-import { formatPriceNgn } from '@/lib/products-shared';
+import { formatPriceNgn } from '@/lib/store-shared';
 
 export function CartView() {
   const { items, setQty, removeItem, clear } = useCart();
@@ -15,10 +15,10 @@ export function CartView() {
       <div className="rounded-2xl border border-dashed border-neutral-300 bg-white/80 px-8 py-16 text-center dark:border-neutral-600 dark:bg-neutral-900/40">
         <p className="text-neutral-700 dark:text-neutral-300">Your cart is empty.</p>
         <Link
-          href="/products"
+          href="/store"
           className="mt-6 inline-block rounded-lg bg-red-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-600"
         >
-          Browse products
+          Browse store
         </Link>
       </div>
     );
@@ -30,14 +30,14 @@ export function CartView() {
         {items.map((line) => (
           <li key={line.productId} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
             <Link
-              href={`/products/${line.productId}`}
+              href={`/store/${line.productId}`}
               className="relative h-24 w-full shrink-0 overflow-hidden rounded-lg bg-neutral-100 sm:h-20 sm:w-28 dark:bg-neutral-800"
             >
               <Image src={line.imageUrl} alt="" fill className="object-cover" sizes="112px" />
             </Link>
             <div className="min-w-0 flex-1">
               <Link
-                href={`/products/${line.productId}`}
+                href={`/store/${line.productId}`}
                 className="font-semibold text-neutral-900 hover:text-red-600 dark:text-white dark:hover:text-red-400"
               >
                 {line.name}

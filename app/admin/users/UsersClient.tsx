@@ -1,17 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import AlertModal from "../_components/AlertModal";
+import { RemoteImage } from "@/app/_components/RemoteImage";
 import { friendlyErrorMessage, messageFromApiBody } from "@/lib/friendly-error";
 
-type User = { id: string; name: string; email: string; role: string; status: string; createdAt: string; imageUrl?: string | null };
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  createdAt: string;
+  imageUrl?: string | null;
+};
 
-export default function UsersClient({ initialUsers }: { initialUsers: User[] }) {
-  const [users, setUsers] = useState<User[]>(initialUsers);
-  const [listLoading, setListLoading] = useState(false);
+export default function UsersClient() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [listLoading, setListLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [selected, setSelected] = useState<User | null>(null);
@@ -19,28 +27,35 @@ export default function UsersClient({ initialUsers }: { initialUsers: User[] }) 
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [alertTitle, setAlertTitle] = useState("Something went wrong");
 
-  async function loadUsers() {
+  const loadUsers = useCallback(async () => {
     setListLoading(true);
     try {
       const res = await fetch("/api/users", { cache: "no-store" });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
+        setUsers([]);
         setAlertTitle("Couldn’t load users");
         setAlertMessage(messageFromApiBody(data, "Failed to load users"));
         return;
       }
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
+      setUsers([]);
       setAlertTitle("Couldn’t load users");
-      setAlertMessage(friendlyErrorMessage(err, "Network error — could not reach the server. Check your connection and try again."));
+      setAlertMessage(
+        friendlyErrorMessage(
+          err,
+          "Network error — could not reach the server. Check your connection and try again.",
+        ),
+      );
     } finally {
       setListLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    setUsers(initialUsers);
-  }, [initialUsers]);
+    void loadUsers();
+  }, [loadUsers]);
 
   useEffect(() => {
     if (!savedNotice) return;
@@ -76,7 +91,12 @@ export default function UsersClient({ initialUsers }: { initialUsers: User[] }) 
       showSavedNotice("Deleted from database");
     } catch (err) {
       setAlertTitle("Couldn’t delete user");
-      setAlertMessage(friendlyErrorMessage(err, "Network error — could not reach the server. Check your connection and try again."));
+      setAlertMessage(
+        friendlyErrorMessage(
+          err,
+          "Network error — could not reach the server. Check your connection and try again.",
+        ),
+      );
     }
   }
 
@@ -87,8 +107,22 @@ export default function UsersClient({ initialUsers }: { initialUsers: User[] }) 
         <div className="p-3 flex items-center bg-white justify-between gap-4">
           <input className="text-sm border rounded px-2 py-1 w-64 bg-transparent" placeholder="Search users..." />
           <div className="flex-1" />
-          {savedNotice && <span className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-2 py-1">{savedNotice}</span>}
-          <button onClick={() => setOpen(true)} className="text-sm rounded-md bg-red-500 text-white px-3 py-2">Add user</button>
+          {savedNotice && (
+            <span className="text-xs text-green-700 bg-green-50 border border-green-200 rounded px-2 py-1">
+              {savedNotice}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void loadUsers()}
+            className="text-sm rounded-md border px-3 py-2"
+            disabled={listLoading}
+          >
+            Refresh
+          </button>
+          <button onClick={() => setOpen(true)} className="text-sm rounded-md bg-red-500 text-white px-3 py-2">
+            Add user
+          </button>
         </div>
         <table className="w-full text-sm bg-white ">
           <thead className="bg-gray-800 text-gray-50 rounded text-left">
@@ -102,16 +136,30 @@ export default function UsersClient({ initialUsers }: { initialUsers: User[] }) 
           </thead>
           <tbody>
             {listLoading ? (
-              <tr><td className="px-3 py-4" colSpan={5}>Loading users...</td></tr>
+              <tr>
+                <td className="px-3 py-4" colSpan={5}>
+                  Loading users...
+                </td>
+              </tr>
             ) : users.length === 0 ? (
-              <tr><td className="px-3 py-4" colSpan={5}>No users yet.</td></tr>
+              <tr>
+                <td className="px-3 py-4" colSpan={5}>
+                  No users yet.
+                </td>
+              </tr>
             ) : (
               users.map((u) => (
                 <tr key={u.id}>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
                       {u.imageUrl ? (
-                        <Image src={u.imageUrl} alt={u.name} width={32} height={32} className="rounded-full object-cover" />
+                        <RemoteImage
+                          src={u.imageUrl}
+                          alt={u.name}
+                          width={32}
+                          height={32}
+                          className="rounded-full object-cover"
+                        />
                       ) : (
                         <div className="w-8 h-8 rounded-full bg-gray-200" />
                       )}
@@ -122,8 +170,21 @@ export default function UsersClient({ initialUsers }: { initialUsers: User[] }) 
                   <td className="px-3 py-2">{u.role}</td>
                   <td className="px-3 py-2">{u.status}</td>
                   <td className="px-3 py-2 text-right flex space-x-2">
-                    <button onClick={() => { setSelected(u); setEditOpen(true); }} className="px-2 py-1 text-xs rounded border">Edit</button>
-                    <button onClick={() => handleDelete(u)} className="px-2 py-1 text-xs rounded border border-red-500 text-red-600">Delete</button>
+                    <button
+                      onClick={() => {
+                        setSelected(u);
+                        setEditOpen(true);
+                      }}
+                      className="px-2 py-1 text-xs rounded border"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(u)}
+                      className="px-2 py-1 text-xs rounded border border-red-500 text-red-600"
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))

@@ -1,20 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { r2ListKeys } from '@/lib/r2';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+const UPLOADS_PREFIX = 'uploads/';
 
 export async function POST(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
-    const entries = await fs.readdir(UPLOAD_DIR).catch(() => [] as string[]);
-    const file = entries.find((e) => e.startsWith(id + '__') || e === id);
+    const keys = await r2ListKeys(UPLOADS_PREFIX);
+    const file = keys.find((item) => {
+      const base = item.key.slice(UPLOADS_PREFIX.length);
+      return base.startsWith(`${id}__`) || base === id;
+    });
     if (!file) return NextResponse.json({ message: 'File not found' }, { status: 404 });
 
     // Placeholder: simulate processing work
-    // In a real implementation, parse the file and persist results.
     await new Promise((r) => setTimeout(r, 800));
 
     return NextResponse.json({ ok: true, id, processed: true });
@@ -23,5 +25,3 @@ export async function POST(_req: NextRequest, context: { params: Promise<{ id: s
     return NextResponse.json({ message }, { status: 500 });
   }
 }
-
-

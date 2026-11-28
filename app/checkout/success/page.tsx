@@ -97,7 +97,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
 
         <div className="mt-10 flex flex-wrap gap-3">
           <Link
-            href="/products"
+            href="/store"
             className="inline-flex rounded-lg bg-red-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-600"
           >
             Continue shopping

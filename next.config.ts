@@ -5,11 +5,19 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  async redirects() {
+    return [
+      // Old product-lines API path
+      { source: '/api/product-lines', destination: '/api/products', permanent: true },
+      { source: '/api/product-lines/:id', destination: '/api/products/:id', permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: '**.blob.vercel-storage.com' },
-      { protocol: 'https', hostname: 'blob.vercel-storage.com' },
-      // Product, team, and hero images can be any HTTPS URL from admin uploads (S3, CDNs, etc.)
+      // Cloudflare R2 public bucket / custom domain
+      { protocol: 'https', hostname: '**.r2.dev' },
+      { protocol: 'https', hostname: '**.r2.cloudflarestorage.com' },
+      // Allow any HTTPS host (custom R2 domains, CDNs)
       { protocol: 'https', hostname: '**' },
     ],
   },

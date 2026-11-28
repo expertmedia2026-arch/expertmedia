@@ -4,6 +4,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import type { TeamMemberType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { apiErrorResponse } from '@/lib/prisma-http';
 import { saveUploadedFile } from '@/lib/server-media';
 
 export const runtime = 'nodejs';
@@ -80,7 +81,6 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (e: unknown) {
-    const message = e instanceof Error ? e.message : 'Could not add team member';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Could not add team member');
   }
 }

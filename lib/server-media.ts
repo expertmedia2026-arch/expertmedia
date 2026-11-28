@@ -1,73 +1,40 @@
-import { put, del } from '@vercel/blob';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { keyFromPublicUrl, publicObjectUrl, r2DeleteObject, r2PutObject, requireR2Config } from '@/lib/r2';
 
-const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
-
-/** True on any serverless/read-only host (Vercel, Netlify, Lambda). */
-function isReadOnlyHost(): boolean {
-  return !!(
-    process.env.VERCEL ||
-    process.env.NETLIFY ||
-    process.env.AWS_LAMBDA_FUNCTION_NAME
-  );
-}
+export type MediaFolder = 'hero' | 'avatars' | 'team' | 'product' | 'productline' | 'products' | 'store' | 'uploads';
 
 /**
- * Production (Vercel): filesystem under `public/` is read-only — uploads MUST use Blob.
- * Local dev: writes to `public/{folder}/` and returns a site-relative URL.
- *
- * Requires BLOB_READ_WRITE_TOKEN env var on any serverless host.
+ * Store an uploaded file in the Cloudflare R2 bucket.
+ * Returns the public URL (R2_PUBLIC_URL + key).
  */
 export async function saveUploadedFile(
   file: File,
-  folder: 'hero' | 'avatars' | 'team' | 'product',
+  folder: MediaFolder,
   diskFileName: string,
-): Promise<{ url: string; filename: string }> {
+): Promise<{ url: string; filename: string; key: string }> {
+  requireR2Config();
   const safeName = diskFileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-
-  if (BLOB_TOKEN) {
-    const key = `${folder}/${safeName}`;
-    const uploaded = await put(key, file, {
-      access: 'public',
-      contentType: file.type || undefined,
-      token: BLOB_TOKEN,
-    });
-    return { url: uploaded.url, filename: safeName };
-  }
-
-  if (isReadOnlyHost()) {
-    throw new Error(
-      'File uploads require Vercel Blob in production. ' +
-      'Add BLOB_READ_WRITE_TOKEN to your environment variables, then redeploy.',
-    );
-  }
-
-  // Local dev: write to public/<folder>/
-  const dir = path.join(process.cwd(), 'public', folder);
-  await fs.mkdir(dir, { recursive: true });
-  const buf = Buffer.from(await file.arrayBuffer());
-  await fs.writeFile(path.join(dir, safeName), buf);
-  return { url: `/${folder}/${safeName}`, filename: safeName };
+  const key = `${folder}/${safeName}`;
+  const body = Buffer.from(await file.arrayBuffer());
+  const { url } = await r2PutObject({
+    key,
+    body,
+    contentType: file.type || undefined,
+  });
+  return { url, filename: safeName, key };
 }
 
-/** Remove a file from Blob (https URL) or local `public/` path (/hero/..., /avatars/..., /team/...). */
+/** Remove a file from R2 when the URL belongs to this bucket. Other URLs are ignored. */
 export async function deleteStoredFile(url: string | null | undefined): Promise<void> {
   if (!url) return;
-  if (url.startsWith('https://') && BLOB_TOKEN) {
-    try {
-      await del(url, { token: BLOB_TOKEN });
-    } catch {
-      /* ignore */
-    }
-    return;
+  const key = keyFromPublicUrl(url);
+  if (!key) return;
+  try {
+    await r2DeleteObject(key);
+  } catch {
+    /* ignore missing / already-deleted objects */
   }
-  if (url.startsWith('/')) {
-    const rel = url.replace(/^\//, '');
-    try {
-      await fs.unlink(path.join(process.cwd(), 'public', rel));
-    } catch {
-      /* ignore */
-    }
-  }
+}
+
+export function mediaPublicUrl(key: string): string {
+  return publicObjectUrl(key);
 }

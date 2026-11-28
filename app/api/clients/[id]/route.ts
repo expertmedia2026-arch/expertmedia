@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import path from 'path';
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '@prisma/client';
 import { hashPassword } from '@/lib/auth';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { deleteStoredFile, saveUploadedFile } from '@/lib/server-media';
 
 export const runtime = 'nodejs';
 
@@ -33,24 +33,33 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       const data: Prisma.ClientUpdateInput = {};
       if (name !== null) data.name = name;
 
-      // Save avatar and upsert linked user with CLIENT role
-      if (avatar instanceof File && existing.email) {
-        const buf = Buffer.from(await avatar.arrayBuffer());
-        const publicDir = path.join(process.cwd(), 'public', 'avatars');
-        await fs.mkdir(publicDir, { recursive: true });
-        const original = (avatar as File).name || '';
+      // Save avatar to R2 and upsert linked user with CLIENT role
+      if (avatar instanceof File && avatar.size > 0 && existing.email) {
+        const original = avatar.name || '';
         let ext = path.extname(original).toLowerCase();
         if (!ext) {
-          const t = (avatar as File).type || '';
-          ext = t === 'image/jpeg' ? '.jpg' : t === 'image/webp' ? '.webp' : t === 'image/png' ? '.png' : '.png';
+          const t = avatar.type || '';
+          ext = t === 'image/jpeg' ? '.jpg' : t === 'image/webp' ? '.webp' : '.png';
         }
-        const filename = `${id}${ext}`;
-        await fs.writeFile(path.join(publicDir, filename), buf);
-        const imageUrl = `/avatars/${filename}`;
+        const { url: imageUrl } = await saveUploadedFile(avatar, 'avatars', `${id}${ext}`);
+        const linked = await prisma.user.findUnique({
+          where: { email: existing.email.toLowerCase() },
+          select: { imageUrl: true },
+        });
+        if (linked?.imageUrl && linked.imageUrl !== imageUrl) {
+          await deleteStoredFile(linked.imageUrl);
+        }
         await prisma.user.upsert({
           where: { email: existing.email.toLowerCase() },
           update: { imageUrl, role: 'CLIENT', status: 'ACTIVE', name: name ?? existing.name },
-          create: { email: existing.email.toLowerCase(), imageUrl, role: 'CLIENT', status: 'ACTIVE', name: name ?? existing.name, passwordHash: await hashPassword('changeme123') },
+          create: {
+            email: existing.email.toLowerCase(),
+            imageUrl,
+            role: 'CLIENT',
+            status: 'ACTIVE',
+            name: name ?? existing.name,
+            passwordHash: await hashPassword('changeme123'),
+          },
         });
       }
 

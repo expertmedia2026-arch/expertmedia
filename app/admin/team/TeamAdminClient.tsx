@@ -3,6 +3,8 @@
 import Image from 'next/image';
 import { useCallback, useRef, useState } from 'react';
 import { HiPencilSquare, HiTrash } from 'react-icons/hi2';
+import AlertModal from '../_components/AlertModal';
+import { friendlyErrorMessage, messageFromApiBody } from '@/lib/friendly-error';
 
 export type TeamMemberRow = {
   id: string;
@@ -31,8 +33,16 @@ export default function TeamAdminClient({ initialMembers }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TeamMemberRow | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null);
+
+  function showError(title: string, raw: unknown, fallback: string) {
+    const message =
+      typeof raw === 'string'
+        ? friendlyErrorMessage(raw, fallback)
+        : messageFromApiBody(raw, fallback);
+    setAlert({ title, message });
+  }
 
   // Add modal photo state
   const [preview, setPreview] = useState<string | null>(null);
@@ -54,13 +64,11 @@ export default function TeamAdminClient({ initialMembers }: Props) {
 
   const closeAdd = useCallback(() => {
     setAddOpen(false);
-    setError(null);
     clearPhoto();
   }, [clearPhoto]);
 
   const closeEdit = useCallback(() => {
     setEditing(null);
-    setError(null);
     clearEditPhoto();
   }, [clearEditPhoto]);
 
@@ -82,7 +90,6 @@ export default function TeamAdminClient({ initialMembers }: Props) {
 
   async function onAddSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
     const formEl = e.currentTarget;
     const fd = new FormData(formEl);
     setSubmitting(true);
@@ -90,7 +97,7 @@ export default function TeamAdminClient({ initialMembers }: Props) {
       const res = await fetch('/api/team', { method: 'POST', body: fd });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(typeof data.message === 'string' ? data.message : 'Could not add member');
+        showError('Couldn’t add member', data, 'Could not add member. Please try again.');
         return;
       }
       const row: TeamMemberRow = {
@@ -106,8 +113,8 @@ export default function TeamAdminClient({ initialMembers }: Props) {
       flash('Member added');
       closeAdd();
       formEl.reset();
-    } catch {
-      setError('Network error');
+    } catch (err) {
+      showError('Couldn’t add member', err, 'Network error — could not reach the server. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -116,7 +123,6 @@ export default function TeamAdminClient({ initialMembers }: Props) {
   async function onEditSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editing) return;
-    setError(null);
     const formEl = e.currentTarget;
     const fd = new FormData(formEl);
     setSubmitting(true);
@@ -124,7 +130,7 @@ export default function TeamAdminClient({ initialMembers }: Props) {
       const res = await fetch(`/api/team/${editing.id}`, { method: 'PATCH', body: fd });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(typeof data.message === 'string' ? data.message : 'Could not update member');
+        showError('Couldn’t update member', data, 'Could not update member. Please try again.');
         return;
       }
       const row: TeamMemberRow = {
@@ -139,8 +145,8 @@ export default function TeamAdminClient({ initialMembers }: Props) {
       setMembers((prev) => prev.map((m) => (m.id === row.id ? row : m)).sort(sortMembers));
       flash('Member updated');
       closeEdit();
-    } catch {
-      setError('Network error');
+    } catch (err) {
+      showError('Couldn’t update member', err, 'Network error — could not reach the server. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -148,18 +154,17 @@ export default function TeamAdminClient({ initialMembers }: Props) {
 
   async function onDelete(m: TeamMemberRow) {
     if (!confirm(`Delete "${m.name}"? This cannot be undone.`)) return;
-    setError(null);
     try {
       const res = await fetch(`/api/team/${m.id}`, { method: 'DELETE' });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(typeof data.message === 'string' ? data.message : 'Delete failed');
+        showError('Couldn’t delete member', data, 'Could not delete member. Please try again.');
         return;
       }
       setMembers((prev) => prev.filter((x) => x.id !== m.id));
       flash('Member removed');
-    } catch {
-      setError('Network error');
+    } catch (err) {
+      showError('Couldn’t delete member', err, 'Network error — could not reach the server. Check your connection and try again.');
     }
   }
 
@@ -191,7 +196,7 @@ export default function TeamAdminClient({ initialMembers }: Props) {
             </span>
             <button
               type="button"
-              onClick={() => { setError(null); setAddOpen(true); }}
+              onClick={() => setAddOpen(true)}
               className="inline-flex items-center gap-2 rounded-full bg-red-500 px-4 py-2 text-sm font-medium text-white shadow-md shadow-red-900/40 hover:bg-red-600 transition-colors"
             >
               Add Member
@@ -202,10 +207,6 @@ export default function TeamAdminClient({ initialMembers }: Props) {
           </div>
         </div>
       </div>
-
-      {error && !addOpen && !editing ? (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm px-4 py-3">{error}</div>
-      ) : null}
 
       {/* Table */}
       <section>
@@ -306,9 +307,6 @@ export default function TeamAdminClient({ initialMembers }: Props) {
               </button>
             </div>
             <form onSubmit={onAddSubmit} className="space-y-4">
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm px-3 py-2">{error}</div>
-              )}
               <div className="flex flex-col items-center gap-2">
                 <div
                   className="relative w-20 h-20 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer overflow-hidden hover:border-red-400 transition-colors bg-gray-50"
@@ -416,9 +414,6 @@ export default function TeamAdminClient({ initialMembers }: Props) {
               </button>
             </div>
             <form key={editing.id} onSubmit={onEditSubmit} className="space-y-4">
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm px-3 py-2">{error}</div>
-              )}
               <div className="flex flex-col items-center gap-2">
                 <div
                   className="relative w-20 h-20 rounded-full border border-gray-200 overflow-hidden bg-neutral-100 cursor-pointer hover:ring-2 hover:ring-red-400 transition"
@@ -511,6 +506,14 @@ export default function TeamAdminClient({ initialMembers }: Props) {
           </div>
         </div>
       )}
+
+      <AlertModal
+        open={alert !== null}
+        tone="error"
+        title={alert?.title}
+        message={alert?.message ?? ''}
+        onClose={() => setAlert(null)}
+      />
     </div>
   );
 }

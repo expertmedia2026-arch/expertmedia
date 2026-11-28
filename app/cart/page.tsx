@@ -21,7 +21,7 @@ export default function CartPage() {
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your cart</h1>
           <p className="mt-3 max-w-xl text-sm text-neutral-600 dark:text-neutral-400">
             Adjust quantities or{' '}
-            <Link href="/products" className="font-medium text-red-600 hover:underline dark:text-red-400">
+            <Link href="/store" className="font-medium text-red-600 hover:underline dark:text-red-400">
               keep shopping
             </Link>
             . Checkout requires a signed-in account.

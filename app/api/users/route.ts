@@ -14,7 +14,14 @@ export async function GET() {
       select: { id: true, name: true, email: true, role: true, status: true, createdAt: true, imageUrl: true },
       orderBy: { createdAt: 'desc' },
     });
-    return NextResponse.json(users);
+    return NextResponse.json(
+      users.map((u) => ({
+        ...u,
+        createdAt: u.createdAt.toISOString(),
+        // imageUrl is the Cloudflare R2 public URL when an avatar was uploaded
+        imageUrl: u.imageUrl,
+      })),
+    );
   } catch (e: unknown) {
     return apiErrorResponse(e, 'Failed to load users');
   }

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCart } from '@/app/_components/CartProvider';
-import { formatPriceNgn } from '@/lib/products-shared';
+import { formatPriceNgn } from '@/lib/store-shared';
 
 type Props = {
   /** From signed-in session (httpOnly cookie), when customer logged in via EMS. */
@@ -77,10 +77,10 @@ export function CheckoutView({ registeredEmail }: Props) {
         <p className="text-neutral-700 dark:text-neutral-300">Your cart is empty — add products before checkout.</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/products"
+            href="/store"
             className="inline-block rounded-lg bg-red-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-red-600"
           >
-            Browse products
+            Browse store
           </Link>
           <Link
             href="/cart"
@@ -101,7 +101,7 @@ export function CheckoutView({ registeredEmail }: Props) {
           {items.map((line) => (
             <li key={line.productId} className="flex gap-4 py-4 first:pt-0">
               <Link
-                href={`/products/${line.productId}`}
+                href={`/store/${line.productId}`}
                 className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800"
               >
                 <Image src={line.imageUrl} alt="" fill className="object-cover" sizes="80px" />

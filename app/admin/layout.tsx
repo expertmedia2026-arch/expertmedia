@@ -57,7 +57,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2.5 rounded-full bg-white/5 py-1 pl-1 pr-3">
               {avatarUrl ? (
-                <Image src={avatarUrl} alt={displayName} width={32} height={32} className="rounded-full object-cover ring-2 ring-red-500/30" />
+                // R2 public URLs: skip Next image optimizer (times out proxying the bucket)
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatarUrl}
+                  alt={displayName}
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-full object-cover ring-2 ring-red-500/30"
+                />
               ) : (
                 <div className="h-8 w-8 rounded-full bg-neutral-600 ring-2 ring-red-500/20" />
               )}

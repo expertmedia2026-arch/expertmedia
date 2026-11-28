@@ -42,7 +42,12 @@ export function PublicFooter() {
             </li>
             <li>
               <Link href="/products" className="hover:text-red-400 transition-colors">
-                Our Products
+                Products
+              </Link>
+            </li>
+            <li>
+              <Link href="/store" className="hover:text-red-400 transition-colors">
+                Store
               </Link>
             </li>
           </ul>

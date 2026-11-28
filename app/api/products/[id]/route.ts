@@ -1,201 +1,107 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import path from 'path';
-import { randomUUID } from 'crypto';
-import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { dbUnreachableResponse } from '@/lib/prisma-http';
-import { deleteStoredFile, saveUploadedFile } from '@/lib/server-media';
+import { apiErrorResponse } from '@/lib/prisma-http';
+import {
+  canManageProducts,
+  deleteProductImages,
+  serializeProduct,
+  storeProductImages,
+} from '@/lib/products';
+import { MAX_PRODUCT_IMAGES, parseProductFields } from '@/lib/products-shared';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function canManageProducts(role: string | undefined) {
-  return role === 'ADMIN' || role === 'MANAGER' || role === 'STAFF';
+function imageFiles(form: FormData): File[] {
+  return form.getAll('images').filter((value): value is File => value instanceof File && value.size > 0);
 }
-
-function parsePriceToKobo(form: FormData, existingKobo: number): { ok: true; kobo: number } | { ok: false; res: NextResponse } {
-  const raw = form.get('price');
-  if (raw === null || raw === '') return { ok: true, kobo: existingKobo };
-  const s = String(raw).trim();
-  if (s === '') return { ok: true, kobo: existingKobo };
-  const n = Number.parseFloat(s.replace(/,/g, ''));
-  if (Number.isNaN(n) || n < 0) {
-    return { ok: false, res: NextResponse.json({ message: 'Price must be a valid non-negative number' }, { status: 400 }) };
-  }
-  if (!Number.isFinite(n) || n > 1_000_000_000) {
-    return { ok: false, res: NextResponse.json({ message: 'Price is too large' }, { status: 400 }) };
-  }
-  return { ok: true, kobo: Math.round(n * 100) };
-}
-
-async function saveOptionalProductImage(form: FormData, fieldName: string): Promise<string | 'absent'> {
-  const file = form.get(fieldName);
-  if (!(file instanceof File) || !file.size) return 'absent';
-  if (!file.type.startsWith('image/')) {
-    throw new Error(`${fieldName.replace(/^subPhoto/, 'Sub image ')} must be an image file`);
-  }
-  const ext = path.extname(file.name).toLowerCase() || '.jpg';
-  const diskFileName = `${randomUUID()}${ext}`;
-  const { url } = await saveUploadedFile(file, 'product', diskFileName);
-  return url;
-}
-
-const productSelect = {
-  id: true,
-  name: true,
-  description: true,
-  imageUrl: true,
-  subImageUrl1: true,
-  subImageUrl2: true,
-  subImageUrl3: true,
-  price: true,
-  featured: true,
-  order: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
 
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const uploaded: string[] = [];
   try {
-    const store = await cookies();
-    const role = store.get('role')?.value;
+    const role = (await cookies()).get('role')?.value;
     if (!canManageProducts(role)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
     const { id } = await ctx.params;
-    const existing = await prisma.product.findUnique({ where: { id } });
-    if (!existing) {
-      return NextResponse.json({ message: 'Not found' }, { status: 404 });
+    const existing = await prisma.products.findUnique({ where: { id } });
+    if (!existing) return NextResponse.json({ message: 'Product not found' }, { status: 404 });
+
+    const contentType = req.headers.get('content-type') ?? '';
+    if (contentType.includes('application/json')) {
+      const body = await req.json().catch(() => null);
+      if (body && typeof body === 'object' && typeof (body as { published?: unknown }).published === 'boolean') {
+        const updated = await prisma.products.update({
+          where: { id },
+          data: { published: (body as { published: boolean }).published },
+        });
+        return NextResponse.json(serializeProduct(updated));
+      }
+      return NextResponse.json({ message: 'Send the product form to save changes.' }, { status: 400 });
     }
 
     const form = await req.formData();
-    const name = String(form.get('name') ?? existing.name).trim();
-    const description = String(form.get('description') ?? existing.description).trim();
-    const orderRaw = form.get('order');
-    const file = form.get('photo');
+    const parsed = parseProductFields({
+      name: String(form.get('name') ?? ''),
+      category: String(form.get('category') ?? ''),
+      tagline: String(form.get('tagline') ?? ''),
+      description: String(form.get('description') ?? ''),
+      features: String(form.get('features') ?? ''),
+      builtFor: String(form.get('builtFor') ?? ''),
+      order: String(form.get('order') ?? ''),
+      published: String(form.get('published') ?? ''),
+    });
+    if (!parsed.ok) return NextResponse.json({ message: parsed.message }, { status: 400 });
 
-    if (!name) {
-      return NextResponse.json({ message: 'Product name is required' }, { status: 400 });
-    }
-
-    const priceParsed = parsePriceToKobo(form, existing.price);
-    if (!priceParsed.ok) return priceParsed.res;
-
-    const featured = form.get('featured') === 'true';
-
-    let order = existing.order;
-    if (orderRaw !== null && orderRaw !== '') {
-      const n = parseInt(String(orderRaw), 10);
-      if (Number.isNaN(n) || n < 0) {
-        return NextResponse.json({ message: 'Display order must be a non-negative number' }, { status: 400 });
-      }
-      order = n;
-    }
-
-    let imageUrl = existing.imageUrl;
-    if (file instanceof File && file.size > 0) {
-      if (!file.type.startsWith('image/')) {
-        return NextResponse.json({ message: 'Cover image must be a photo' }, { status: 400 });
-      }
-      const ext = path.extname(file.name).toLowerCase() || '.jpg';
-      const diskFileName = `${randomUUID()}${ext}`;
-      const saved = await saveUploadedFile(file, 'product', diskFileName);
-      await deleteStoredFile(existing.imageUrl);
-      imageUrl = saved.url;
-    }
-
-    let subImageUrl1 = existing.subImageUrl1;
-    let subImageUrl2 = existing.subImageUrl2;
-    let subImageUrl3 = existing.subImageUrl3;
-
+    let keep: string[] = [];
     try {
-      const s1 = await saveOptionalProductImage(form, 'subPhoto1');
-      if (s1 !== 'absent') {
-        await deleteStoredFile(existing.subImageUrl1);
-        subImageUrl1 = s1;
-      }
-      const s2 = await saveOptionalProductImage(form, 'subPhoto2');
-      if (s2 !== 'absent') {
-        await deleteStoredFile(existing.subImageUrl2);
-        subImageUrl2 = s2;
-      }
-      const s3 = await saveOptionalProductImage(form, 'subPhoto3');
-      if (s3 !== 'absent') {
-        await deleteStoredFile(existing.subImageUrl3);
-        subImageUrl3 = s3;
-      }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Invalid sub image';
-      return NextResponse.json({ message: msg }, { status: 400 });
+      const raw = JSON.parse(String(form.get('keepImages') ?? '[]'));
+      keep = Array.isArray(raw) ? raw.filter((url): url is string => typeof url === 'string' && existing.imageUrls.includes(url)) : [];
+    } catch {
+      return NextResponse.json({ message: 'Product images could not be read. Try again.' }, { status: 400 });
     }
 
-    const product = await prisma.product.update({
+    const files = imageFiles(form);
+    if (keep.length + files.length > MAX_PRODUCT_IMAGES) {
+      return NextResponse.json({ message: `You can upload up to ${MAX_PRODUCT_IMAGES} images.` }, { status: 400 });
+    }
+    uploaded.push(...(await storeProductImages(files)));
+
+    const imageUrls = [...keep, ...uploaded];
+    const removed = existing.imageUrls.filter((url) => !keep.includes(url));
+
+    const updated = await prisma.products.update({
       where: { id },
-      data: {
-        name,
-        description,
-        imageUrl,
-        subImageUrl1,
-        subImageUrl2,
-        subImageUrl3,
-        price: priceParsed.kobo,
-        featured,
-        order,
-      },
-      select: productSelect,
+      data: { ...parsed.data, imageUrls },
     });
-
-    return NextResponse.json({
-      ...product,
-      createdAt: product.createdAt.toISOString(),
-      updatedAt: product.updatedAt.toISOString(),
-    });
-  } catch (e: unknown) {
-    const dbRes = dbUnreachableResponse(e);
-    if (dbRes) return dbRes;
-    if (e instanceof Prisma.PrismaClientKnownRequestError && (e.code === 'P2021' || e.code === 'P2022')) {
-      return NextResponse.json(
-        {
-          message: 'Database schema is out of date. Run npm run db:push, then try again.',
-          code: 'SCHEMA_MISMATCH',
-        },
-        { status: 500 },
-      );
+    await deleteProductImages(removed);
+    return NextResponse.json(serializeProduct(updated));
+  } catch (e) {
+    await deleteProductImages(uploaded);
+    if (e instanceof Error && /image/i.test(e.message)) {
+      return NextResponse.json({ message: e.message }, { status: 400 });
     }
-    console.error('PATCH /api/products/[id]', e);
-    const message = e instanceof Error ? e.message : 'Could not update product';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Could not update product');
   }
 }
 
 export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const store = await cookies();
-    const role = store.get('role')?.value;
+    const role = (await cookies()).get('role')?.value;
     if (!canManageProducts(role)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
     const { id } = await ctx.params;
-    const existing = await prisma.product.findUnique({ where: { id } });
-    if (!existing) {
-      return NextResponse.json({ message: 'Not found' }, { status: 404 });
-    }
+    const existing = await prisma.products.findUnique({ where: { id } });
+    if (!existing) return NextResponse.json({ message: 'Product not found' }, { status: 404 });
 
-    await deleteStoredFile(existing.imageUrl);
-    await deleteStoredFile(existing.subImageUrl1);
-    await deleteStoredFile(existing.subImageUrl2);
-    await deleteStoredFile(existing.subImageUrl3);
-    await prisma.product.delete({ where: { id } });
-
+    await prisma.products.delete({ where: { id } });
+    await deleteProductImages(existing.imageUrls);
     return NextResponse.json({ ok: true });
-  } catch (e: unknown) {
-    const dbRes = dbUnreachableResponse(e);
-    if (dbRes) return dbRes;
-    console.error('DELETE /api/products/[id]', e);
-    const message = e instanceof Error ? e.message : 'Could not delete product';
-    return NextResponse.json({ message }, { status: 500 });
+  } catch (e) {
+    return apiErrorResponse(e, 'Could not delete product');
   }
 }

@@ -8,14 +8,14 @@ import { HiBars3, HiShoppingBag, HiXMark } from 'react-icons/hi2';
 import { useCart } from '@/app/_components/CartProvider';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/services', label: 'Services' },
   { href: '/products', label: 'Products' },
-  { href: '/team', label: 'Our Team' },
+  { href: '/store', label: 'Store' },
+  { href: '/team', label: 'Team' },
   { href: '/gallery', label: 'Gallery' },
-  { href: '/alumni', label: 'Our Alumni' },
-  { href: '/contacts', label: 'Contact Us' },
+  { href: '/alumni', label: 'Alumni' },
+  { href: '/contacts', label: 'Contact' },
 ] as const;
 
 function CartNavLink() {
@@ -89,23 +89,23 @@ export function PublicNav() {
           </Link>
 
           <nav
-            className="hidden min-w-0 flex-1 items-center justify-end gap-x-0.5 lg:flex xl:gap-x-1"
+            className="hidden min-w-0 flex-1 items-center justify-end gap-x-0.5 lg:flex"
             aria-label="Main"
           >
             {NAV_ITEMS.map(({ href, label }) => {
-              const isActive = pathname === href;
+              const isActive = pathname === href || pathname.startsWith(`${href}/`);
               return isActive ? (
                 <span
-                  key={href}
-                  className="whitespace-nowrap rounded-full bg-red-500 px-2.5 py-2 text-xs font-medium text-white shadow-sm sm:px-3 sm:text-sm xl:px-4"
+                  key={label}
+                  className="whitespace-nowrap rounded-full bg-red-500 px-2 py-1.5 text-xs font-medium text-white shadow-sm xl:px-2.5 xl:text-sm"
                 >
                   {label}
                 </span>
               ) : (
                 <Link
-                  key={href}
+                  key={label}
                   href={href}
-                  className="whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-medium text-neutral-700 transition-colors hover:bg-red-50 hover:text-red-600 sm:px-3 sm:text-sm xl:px-4"
+                  className="whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-red-50 hover:text-red-600 xl:px-2.5 xl:text-sm"
                 >
                   {label}
                 </Link>
@@ -138,10 +138,10 @@ export function PublicNav() {
               aria-label="Mobile"
             >
               {NAV_ITEMS.map(({ href, label }) => {
-                const isActive = pathname === href;
+                const isActive = pathname === href || pathname.startsWith(`${href}/`);
                 return (
                   <Link
-                    key={href}
+                    key={label}
                     href={href}
                     className={`w-full max-w-sm text-center rounded-xl px-4 py-3.5 text-base font-medium transition-colors sm:max-w-md sm:py-4 ${
                       isActive

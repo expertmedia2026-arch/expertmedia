@@ -4,11 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useCart } from '@/app/_components/CartProvider';
-import { formatPriceNgn, type PublicProduct } from '@/lib/products-shared';
+import { RemoteImage } from '@/app/_components/RemoteImage';
+import { formatPriceNgn, type PublicStoreItem } from '@/lib/store-shared';
 
-type Props = { product: PublicProduct };
+type Props = { product: PublicStoreItem };
 
-export function ProductDetailView({ product }: Props) {
+export function StoreDetailView({ product }: Props) {
   const { addItem } = useCart();
   const galleryUrls = useMemo(
     () => [product.imageUrl, ...product.subImageUrls],
@@ -33,13 +34,13 @@ export function ProductDetailView({ product }: Props) {
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-12 lg:items-start">
       <div>
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-neutral-200/90 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800">
-          <Image
+        <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200/90 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900">
+          <RemoteImage
             src={activeUrl}
             alt={product.name}
             fill
-            className="object-cover"
-            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-contain p-2"
+            sizes="(max-width: 1024px) 100vw, 28rem"
             priority
           />
           {product.featured ? (
@@ -49,20 +50,20 @@ export function ProductDetailView({ product }: Props) {
           ) : null}
         </div>
         {galleryUrls.length > 1 ? (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
             {galleryUrls.map((url, i) => (
               <button
                 key={`${product.id}-detail-thumb-${i}`}
                 type="button"
                 onClick={() => setActiveIndex(i)}
-                className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg ring-2 transition-shadow ${
+                className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100 ring-2 transition-shadow dark:bg-neutral-900 ${
                   i === activeIndex
                     ? 'ring-red-500 shadow-md'
                     : 'ring-transparent opacity-80 hover:opacity-100 hover:ring-neutral-300 dark:hover:ring-neutral-600'
                 }`}
                 aria-label={`View image ${i + 1}`}
               >
-                <Image src={url} alt="" fill className="object-cover" sizes="96px" />
+                <Image src={url} alt="" fill className="object-contain p-0.5" sizes="64px" unoptimized />
               </button>
             ))}
           </div>

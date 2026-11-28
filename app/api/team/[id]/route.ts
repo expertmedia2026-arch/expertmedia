@@ -4,7 +4,7 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import type { TeamMemberType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { dbUnreachableResponse } from '@/lib/prisma-http';
+import { apiErrorResponse } from '@/lib/prisma-http';
 import { deleteStoredFile, saveUploadedFile } from '@/lib/server-media';
 
 export const runtime = 'nodejs';
@@ -84,11 +84,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
 
     return NextResponse.json({ ...member, createdAt: member.createdAt.toISOString() });
   } catch (e: unknown) {
-    const dbRes = dbUnreachableResponse(e);
-    if (dbRes) return dbRes;
-    console.error('PATCH /api/team/[id]', e);
-    const message = e instanceof Error ? e.message : 'Could not update team member';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Could not update team member');
   }
 }
 
@@ -111,10 +107,6 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
 
     return NextResponse.json({ ok: true });
   } catch (e: unknown) {
-    const dbRes = dbUnreachableResponse(e);
-    if (dbRes) return dbRes;
-    console.error('DELETE /api/team/[id]', e);
-    const message = e instanceof Error ? e.message : 'Could not delete team member';
-    return NextResponse.json({ message }, { status: 500 });
+    return apiErrorResponse(e, 'Could not delete team member');
   }
 }
