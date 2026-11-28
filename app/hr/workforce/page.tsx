@@ -13,7 +13,7 @@ export default async function HrWorkforcePage() {
         title="Workforce"
         description="Composition of internal accounts by role and status."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Headcount" value={wf.ok ? String(wf.headcount) : "—"} />
           <MiniStat label="Active" value={wf.ok ? String(wf.statusCounts.ACTIVE ?? 0) : "—"} />
         </div>

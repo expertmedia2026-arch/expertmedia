@@ -112,7 +112,7 @@ export default function AlumniAdminClient({ initialAlumni }: Props) {
   }
 
   return (
-    <div className="min-h-0 overflow-y-auto px-6 sm:px-8 py-8 pb-16">
+    <div className="min-h-0 overflow-y-auto px-4 py-6 pb-16 sm:px-8 sm:py-8">
       {/* Header */}
       <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-neutral-900 via-neutral-800 to-red-950 text-white shadow-lg mb-8">
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: headerPattern }} />

@@ -32,6 +32,21 @@ export async function getProducts(opts: { publishedOnly?: boolean } = {}): Promi
   return rows.map(serializeProduct);
 }
 
+/** Featured products for the homepage (up to `limit` published items). */
+export async function getProductsForHome(limit = 6): Promise<ProductRow[]> {
+  try {
+    const rows = await prisma.products.findMany({
+      where: { published: true },
+      orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
+      take: Math.max(1, limit),
+    });
+    return rows.map(serializeProduct);
+  } catch (err) {
+    console.error('[products] getProductsForHome failed', err);
+    return [];
+  }
+}
+
 export async function getProductById(
   id: string,
   opts: { publishedOnly?: boolean } = {},

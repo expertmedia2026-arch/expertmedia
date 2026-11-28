@@ -13,7 +13,7 @@ export default async function HrPeoplePage() {
         title="New joiners"
         description="Recently added team accounts across staff, HR, managers and admins."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Showing" value={String(wf.joiners.length)} />
           <MiniStat label="New (30d)" value={wf.ok ? String(wf.newHires) : "—"} />
         </div>

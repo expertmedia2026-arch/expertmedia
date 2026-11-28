@@ -14,7 +14,7 @@ export default function HrAttendancePage() {
         title="Attendance"
         description="Track who is in office, remote, or absent across the working week."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Today's rate" value={`${attendanceRate}%`} />
           <MiniStat label="Absent today" value={String(todayAttendance.absent)} />
         </div>

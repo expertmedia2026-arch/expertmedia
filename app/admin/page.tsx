@@ -146,7 +146,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="min-h-full bg-gradient-to-b from-neutral-100 via-neutral-100 to-neutral-200/90 dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-900">
-      <div className="mx-auto max-w-6xl space-y-10 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-8 sm:py-10 lg:px-10">
         {/* Welcome */}
         <header className="relative overflow-hidden rounded-2xl border border-neutral-200/90 bg-gradient-to-br from-neutral-900 via-neutral-900 to-red-950 px-6 py-8 text-white shadow-lg sm:px-8 sm:py-10">
           <div

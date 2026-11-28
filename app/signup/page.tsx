@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { LinkSpinner, LoadingLink } from '@/app/_components/LoadingLink';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -133,12 +134,31 @@ export default function SignupPage() {
         </div>
         {error && <div className="text-sm text-red-600">{error}</div>}
         {success && <div className="text-sm text-green-600">{success}</div>}
-        <button disabled={loading} className="w-full rounded-md bg-red-500 hover:bg-red-600 text-white px-4 py-2">
-          {loading ? 'Creating...' : 'Sign up'}
+        <button
+          disabled={loading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-red-500 px-4 py-2 text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-80"
+        >
+          {loading ? (
+            <>
+              <LinkSpinner className="h-4 w-4" />
+              Creating…
+            </>
+          ) : (
+            'Sign up'
+          )}
         </button>
-        <a href="/login" className="block text-center w-full rounded-md border hover:bg-gray-50 px-4 py-2 text-sm">
+        <LoadingLink
+          href="/login"
+          className="flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-center text-sm hover:bg-gray-50"
+          loadingLabel={
+            <>
+              <LinkSpinner className="h-4 w-4 text-red-500" />
+              Signing in…
+            </>
+          }
+        >
           Back to sign in
-        </a>
+        </LoadingLink>
       </form>
     </main>
   );

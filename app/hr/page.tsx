@@ -46,7 +46,7 @@ export default async function HrOverviewPage() {
         title="HR overview"
         description="Headcount, attendance, time off and hiring across Expert Media Solutions."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Attendance today" value={`${attendanceRate}%`} />
           <MiniStat label="Pending approvals" value={String(pendingLeave)} />
         </div>

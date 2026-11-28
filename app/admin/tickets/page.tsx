@@ -1,9 +1,9 @@
 export default function AdminTicketsPage() {
   return (
-    <div className="overflow-y-scroll px-8 py-8">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
       <h1 className="text-2xl font-semibold mb-4">Tickets</h1>
       <div className="border rounded-md overflow-hidden bg-white dark:bg-neutral-900">
-        <div className="p-3 border-b flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b p-3">
           <div className="flex items-center gap-2">
             <select className="text-sm border rounded px-2 py-1 bg-transparent">
               <option>All</option>
@@ -21,7 +21,8 @@ export default function AdminTicketsPage() {
           </div>
           <button className="text-sm rounded-md bg-red-500 text-white px-3 py-1">New ticket</button>
         </div>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-gray-50 dark:bg-neutral-800 text-left">
             <tr>
               <th className="px-3 py-2">Title</th>
@@ -45,6 +46,7 @@ export default function AdminTicketsPage() {
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

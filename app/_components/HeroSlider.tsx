@@ -60,11 +60,13 @@ export function HeroSlider({ slides, intervalMs = 5000 }: Props) {
             {active.category.trim()}
           </p>
         ) : null}
-        <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-          {active.headline}
-        </h1>
-        {active.body ? (
-          <p className="mt-4 text-base text-gray-200 sm:text-lg">{active.body}</p>
+        {active.headline?.trim() ? (
+          <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            {active.headline.trim()}
+          </h1>
+        ) : null}
+        {active.body?.trim() ? (
+          <p className="mt-4 text-base text-gray-200 sm:text-lg">{active.body.trim()}</p>
         ) : null}
         {(active.buttonEnabled && active.buttonLabel) ||
         (active.secondaryEnabled && active.secondaryLabel) ? (

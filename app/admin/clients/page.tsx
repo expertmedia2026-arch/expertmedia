@@ -24,14 +24,15 @@ export default function AdminClientsPage() {
   useEffect(() => { loadClients(); }, []);
 
   return (
-    <div className="overflow-y-scroll px-8 py-8">
+    <div className="px-4 py-6 sm:px-8 sm:py-8">
       <h1 className="text-2xl font-semibold mb-4">Clients</h1>
       <div className="space-y-6 rounded-md overflow-hidden  dark:bg-neutral-900">
-        <div className="p-3 rounded bg-white flex items-center justify-between">
-          <input className="text-sm border rounded px-2 py-1 w-64 bg-transparent" placeholder="Search clients..." />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-white p-3">
+          <input className="min-w-0 flex-1 text-sm border rounded px-2 py-1 bg-transparent sm:max-w-xs" placeholder="Search clients..." />
           <button className="text-sm rounded-md bg-red-500 text-white px-3 py-1">Add client</button>
         </div>
-        <table className="w-full text-sm bg-white rounded">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm bg-white rounded">
           <thead className="bg-gray-800 text-gray-50 rounded text-left">
             <tr>
               <th className="px-3 py-2">Company</th>
@@ -62,6 +63,7 @@ export default function AdminClientsPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
       <EditClientModal open={editOpen} onClose={() => setEditOpen(false)} onUpdated={loadClients} client={selected} />
     </div>

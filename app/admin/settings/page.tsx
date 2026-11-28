@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="px-8 py-8">
+      <div className="px-4 py-6 sm:px-8 sm:py-8">
         <p className="text-sm text-gray-600">Loading your settings…</p>
       </div>
     );
@@ -160,7 +160,7 @@ export default function AdminSettingsPage() {
 
   if (!kind) {
     return (
-      <div className="px-8 py-8 space-y-2">
+      <div className="space-y-2 px-4 py-6 sm:px-8 sm:py-8">
         <h1 className="text-2xl font-semibold">Settings</h1>
         {error && <p className="text-sm text-red-600">{error}</p>}
       </div>
@@ -168,7 +168,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 overflow-y-scroll px-8 py-8 max-w-xl">
+    <div className="max-w-xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <div>
         <h1 className="text-2xl font-semibold">Account settings</h1>
         <p className="text-sm text-gray-600 mt-1">Update your personal details. Email cannot be changed here.</p>

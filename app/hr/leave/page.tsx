@@ -12,7 +12,7 @@ export default function HrLeavePage() {
         title="Leave requests"
         description="Review time-off requests and upcoming people events."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Pending" value={String(pending)} />
           <MiniStat label="Approved" value={String(approved)} />
         </div>

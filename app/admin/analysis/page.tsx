@@ -113,7 +113,7 @@ export default function AdminAnalysisPage() {
   }
 
   return (
-    <div className="space-y-6 overflow-y-scroll px-8 py-8">
+    <div className="space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <h1 className="text-2xl font-semibold">Questionnaire Uploads <span className="text-sm text-gray-500">(pdf or word documents)</span></h1>
 
       <form onSubmit={onUpload} className="border justify-center rounded-md p-4 bg-white dark:bg-neutral-900 flex flex-wrap items-center gap-3">
@@ -153,7 +153,8 @@ export default function AdminAnalysisPage() {
             <button onClick={() => refresh('unpaid')} className="rounded border px-2 py-1">Unpaid</button>
           </div>
         )}
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-gray-50 dark:bg-neutral-800 text-left">
             <tr>
               <th className="px-3 py-2">File</th>
@@ -213,6 +214,7 @@ export default function AdminAnalysisPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

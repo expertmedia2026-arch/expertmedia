@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { HiArrowLeft, HiEnvelope, HiEye, HiEyeSlash, HiLockClosed } from 'react-icons/hi2';
 import { friendlyErrorMessage, messageFromApiBody } from '@/lib/friendly-error';
+import { LinkSpinner } from '@/app/_components/LoadingLink';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -26,14 +27,13 @@ export default function LoginPage() {
       const data = await res.json().catch(() => null);
       if (res.ok) {
         window.location.href = data?.redirectTo || '/admin';
-      } else {
-        setError(messageFromApiBody(data, 'Login failed. Check your email and password.'));
+        return;
       }
+      setError(messageFromApiBody(data, 'Login failed. Check your email and password.'));
     } catch (err) {
       setError(friendlyErrorMessage(err, 'Network error — could not reach the server.'));
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   return (
@@ -167,10 +167,19 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative w-full overflow-hidden rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform,box-shadow] hover:bg-red-600 hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform,box-shadow] hover:bg-red-600 hover:shadow-md active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-80"
               >
                 <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                <span className="relative">{loading ? 'Signing in…' : 'Sign in'}</span>
+                <span className="relative inline-flex items-center gap-2">
+                  {loading ? (
+                    <>
+                      <LinkSpinner className="h-4 w-4" />
+                      Signing in…
+                    </>
+                  ) : (
+                    'Sign in'
+                  )}
+                </span>
               </button>
             </form>
 

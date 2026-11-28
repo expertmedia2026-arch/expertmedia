@@ -1,11 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { HiBars3, HiShoppingBag, HiXMark } from 'react-icons/hi2';
 import { useCart } from '@/app/_components/CartProvider';
+import { LinkSpinner, LoadingLink } from '@/app/_components/LoadingLink';
 
 const NAV_ITEMS = [
   { href: '/about', label: 'About' },
@@ -17,6 +18,16 @@ const NAV_ITEMS = [
   { href: '/alumni', label: 'Alumni' },
   { href: '/contacts', label: 'Contact' },
 ] as const;
+
+function LogoPending() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return (
+    <span className="absolute inset-0 flex items-center justify-center rounded bg-white/70">
+      <LinkSpinner className="h-5 w-5 text-red-500" />
+    </span>
+  );
+}
 
 function CartNavLink() {
   const { itemCount } = useCart();
@@ -44,14 +55,21 @@ function CartNavLink() {
   }
 
   return (
-    <Link
+    <LoadingLink
       href="/cart"
+      prefetch
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-800 shadow-sm transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
       aria-label={itemCount ? `Cart, ${itemCount} items` : 'Cart'}
+      loadingLabel={
+        <>
+          <LinkSpinner className="h-5 w-5 text-red-500" />
+          {badge}
+        </>
+      }
     >
       <HiShoppingBag className="h-6 w-6" aria-hidden />
       {badge}
-    </Link>
+    </LoadingLink>
   );
 }
 
@@ -76,7 +94,7 @@ export function PublicNav() {
     <>
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white shadow-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:py-5">
-          <Link href="/" className="min-w-0 shrink leading-none">
+          <Link href="/" prefetch className="relative min-w-0 shrink leading-none">
             <Image
               src="/images/logo.png"
               alt="Expert Media Solutions"
@@ -86,6 +104,7 @@ export function PublicNav() {
               priority
               quality={100}
             />
+            <LogoPending />
           </Link>
 
           <nav
@@ -102,13 +121,20 @@ export function PublicNav() {
                   {label}
                 </span>
               ) : (
-                <Link
+                <LoadingLink
                   key={label}
                   href={href}
+                  prefetch
                   className="whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-red-50 hover:text-red-600 xl:px-2.5 xl:text-sm"
+                  loadingLabel={
+                    <span className="inline-flex items-center gap-1.5 text-red-600">
+                      <LinkSpinner className="h-3.5 w-3.5" />
+                      {label}
+                    </span>
+                  }
                 >
                   {label}
-                </Link>
+                </LoadingLink>
               );
             })}
           </nav>
@@ -140,18 +166,25 @@ export function PublicNav() {
               {NAV_ITEMS.map(({ href, label }) => {
                 const isActive = pathname === href || pathname.startsWith(`${href}/`);
                 return (
-                  <Link
+                  <LoadingLink
                     key={label}
                     href={href}
-                    className={`w-full max-w-sm text-center rounded-xl px-4 py-3.5 text-base font-medium transition-colors sm:max-w-md sm:py-4 ${
+                    prefetch
+                    className={`w-full max-w-sm rounded-xl px-4 py-3.5 text-center text-base font-medium transition-colors sm:max-w-md sm:py-4 ${
                       isActive
                         ? 'bg-red-500 text-white'
                         : 'text-neutral-800 hover:bg-red-50 hover:text-red-600'
                     }`}
-                    onClick={() => setMenuOpen(false)}
+                    onNavigate={() => setMenuOpen(false)}
+                    loadingLabel={
+                      <span className="inline-flex items-center justify-center gap-2">
+                        <LinkSpinner className="h-4 w-4" />
+                        {label}
+                      </span>
+                    }
                   >
                     {label}
-                  </Link>
+                  </LoadingLink>
                 );
               })}
             </nav>

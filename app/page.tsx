@@ -6,68 +6,31 @@ import { BsRobot } from "react-icons/bs";
 import { SiOpensearch, SiSemanticscholar } from "react-icons/si";
 import { GiNotebook } from "react-icons/gi";
 import { FaEnvelope, FaPhoneAlt, FaFacebook, FaLinkedinIn, FaInstagram } from "react-icons/fa";
-import { MobileMenu } from "./_components/MobileMenu";
 import { HeroSlider } from "./_components/HeroSlider";
+import { HomeSiteHeader } from "./_components/HomeSiteHeader";
 import { ScrollToTop } from "./_components/ScrollToTop";
 import { PublicFooter } from "./_components/PublicFooter";
 import { getHeroSlidesForHome } from "@/lib/hero";
 import { getBoardMembersForHome } from "@/lib/team-members";
+import { getProductsForHome } from "@/lib/products";
 import { getStoreItemsForHome } from "@/lib/store-public";
+import { ProductCard } from "./products/ProductCard";
 import { StoreCard } from "./store/StoreCard";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [heroSlides, boardMembers, storeItems] = await Promise.all([
+  const [heroSlides, boardMembers, homeProducts, storeItems] = await Promise.all([
     getHeroSlidesForHome(),
     getBoardMembersForHome(),
+    getProductsForHome(6),
     getStoreItemsForHome(),
   ]);
   return (
     <div className="min-h-screen">
       {/* Navbar + hero share exactly one viewport height */}
       <div className="h-screen flex flex-col">
-      <header className="shrink-0 w-full bg-white top-0 z-10">
-        <div className="w-full mx-auto flex items-center justify-between md:justify-center px-6 py-3 relative">
-          <Link href="/" className="shrink-0 leading-none">
-            <Image
-              src="/images/logo.png"
-              alt="Expert Media Solutions"
-              width={280}
-              height={84}
-              className="h-14 w-auto sm:h-16 md:h-[4.25rem] lg:h-[4.25rem]"
-              priority
-              quality={100}
-            />
-          </Link>
-          <MobileMenu
-            links={[
-              { href: '#about', label: 'About' },
-              { href: '/services', label: 'Services' },
-              { href: '/products', label: 'Products' },
-              { href: '/store', label: 'Store' },
-              { href: '/team', label: 'Team' },
-              { href: '#gallery', label: 'Gallery' },
-              { href: '/alumni', label: 'Alumni' },
-              { href: '/contacts', label: 'Contact' },
-              { href: '/login', label: 'Login' },
-            ]}
-          />
-        </div>
-        <div className="mt-0 hidden sm:flex w-full items-center justify-center bg-red-400">
-          <nav className="flex w-full max-w-6xl items-stretch justify-center px-1">
-            <Link href="#about" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">About</Link>
-            <Link href="/services" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Services</Link>
-            <Link href="/products" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Products</Link>
-            <Link href="/store" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Store</Link>
-            <Link href="/team" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Team</Link>
-            <Link href="#gallery" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Gallery</Link>
-            <Link href="/alumni" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Alumni</Link>
-            <Link href="/contacts" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white border-r border-white/40 transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Contact</Link>
-            <Link href="/login" className="flex-1 cursor-pointer px-1.5 py-3 text-center text-xs text-white transition-colors duration-200 hover:bg-red-500 sm:px-2 sm:text-sm md:text-[15px]">Login</Link>
-          </nav>
-        </div>
-      </header>
+      <HomeSiteHeader />
 
       <HeroSlider slides={heroSlides} />
       </div>
@@ -215,7 +178,46 @@ export default async function Home() {
             </div>
           </div>
         </div>
-      </section>      
+      </section>
+
+      {/* Products — up to 6 published items from Neon */}
+      <section id="products" className="px-6 sm:px-10 lg:px-20 py-16 bg-gray-50 dark:bg-neutral-950">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl font-semibold mb-2 border-l-8 border-solid border-red-500 px-4">Products</h2>
+          <p className="text-gray-700 dark:text-neutral-300 text-sm mb-8 px-1">
+            Solutions we build and support — explore a selection of our products.
+          </p>
+          {homeProducts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-white/80 px-8 py-14 text-center dark:border-neutral-600 dark:bg-neutral-900/40">
+              <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                No products published yet. Check back soon or browse the full catalog.
+              </p>
+              <Link
+                href="/products"
+                className="mt-6 inline-block px-6 bg-red-500 rounded py-2 text-sm font-medium text-gray-50 hover:bg-red-600"
+              >
+                Explore More ...
+              </Link>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 list-none p-0 m-0">
+              {homeProducts.map((p) => (
+                <li key={p.id}>
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-10 flex justify-center">
+            <Link
+              href="/products"
+              className="px-6 mt-8 bg-red-500 rounded py-2 text-gray-50 w-full sm:w-auto text-center"
+            >
+              Explore More ...
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Store — loaded from Neon (Store → Product table) */}
       <section id="store" className="px-6 sm:px-10 lg:px-20 py-16">

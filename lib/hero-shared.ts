@@ -32,11 +32,11 @@ export const HERO_ALIGN_OPTIONS: { value: HeroAlign; label: string }[] = [
 
 export const DEFAULT_HERO_CONTENT: HeroSlideContent = {
   category: '',
-  headline: 'Welcome to Expert Media Solutions',
-  body: 'Your trusted IT solutions partner. We help you transform operations with automation, analytics, enablement, and education tailored to your goals.',
-  buttonLabel: 'Find Your Solution',
-  buttonHref: '#services',
-  buttonEnabled: true,
+  headline: '',
+  body: '',
+  buttonLabel: '',
+  buttonHref: '',
+  buttonEnabled: false,
   secondaryLabel: '',
   secondaryHref: '',
   secondaryEnabled: false,
@@ -85,8 +85,6 @@ export function parseHeroSlideContentInput(
   };
 
   const headline = str('headline', fallback.headline, 120);
-  if (!headline) return { ok: false, message: 'Headline is required.' };
-
   const buttonHref = str('buttonHref', fallback.buttonHref, 300);
   const secondaryHref = str('secondaryHref', fallback.secondaryHref, 300);
 
@@ -97,7 +95,7 @@ export function parseHeroSlideContentInput(
       headline,
       body: str('body', fallback.body, 500),
       buttonLabel: str('buttonLabel', fallback.buttonLabel, 40),
-      buttonHref: buttonHref || '#services',
+      buttonHref,
       buttonEnabled: typeof b.buttonEnabled === 'boolean' ? b.buttonEnabled : fallback.buttonEnabled,
       secondaryLabel: str('secondaryLabel', fallback.secondaryLabel, 40),
       secondaryHref,

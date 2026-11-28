@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LoadingLink, LinkSpinner } from '@/app/_components/LoadingLink';
 
 const adminLinks = [
   { href: '/admin', label: 'Overview' },
@@ -50,29 +50,37 @@ export function AdminNav({ role: roleProp, userCount }: { role?: string; userCou
         : staffLinks;
 
   return (
-    <nav className="flex flex-col gap-1 text-sm mt-10">
+    <nav className="mt-4 flex flex-col gap-0.5 px-2 text-sm lg:mt-6 lg:px-3">
       {roleLinks.map((link) => {
-        const isActive = pathname === link.href;
+        const isActive =
+          link.href === '/admin' ? pathname === '/admin' : pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
-          <Link
+          <LoadingLink
             key={link.href}
             href={link.href}
+            prefetch
             className={
-              'rounded-tl-[15px] rounded-bl-[15px] pl-16 px-3 py-4 transition-colors ' +
+              'flex items-center gap-2 rounded-lg px-3 py-3 transition-colors ' +
               (isActive
-                ? 'bg-gray-200 text-red-700 hover:text-red-700 dark:bg-red-900/40 dark:text-red-200'
-                : 'hover:bg-gray-100 hover:text-red-700 dark:hover:bg-neutral-800')
+                ? 'bg-white/10 font-medium text-white'
+                : 'text-neutral-300 hover:bg-white/5 hover:text-white')
+            }
+            loadingLabel={
+              <>
+                <LinkSpinner className="h-3.5 w-3.5 shrink-0 text-red-400" />
+                <span>{link.label}</span>
+              </>
             }
           >
             {link.label}
             {link.href === '/admin/users' && userCount !== undefined && userCount > 0 && (
-              <span className="ml-2 inline-block text-xs rounded-full bg-red-500 text-white px-2 py-[1px] align-middle">{userCount}</span>
+              <span className="ml-auto inline-block align-middle rounded-full bg-red-500 px-2 py-[1px] text-xs text-white">
+                {userCount}
+              </span>
             )}
-          </Link>
+          </LoadingLink>
         );
       })}
     </nav>
   );
 }
-
-

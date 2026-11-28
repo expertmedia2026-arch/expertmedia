@@ -88,9 +88,9 @@ export default function EditUserModal({ open, onClose, onUpdated, user }: Props)
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
         <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-        <div className="relative bg-white dark:bg-neutral-900 rounded-md p-5 w-full max-w-xl shadow-lg">
+        <div className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-lg sm:rounded-md dark:bg-neutral-900">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">Edit user</h2>
             <button onClick={onClose} className="text-sm rounded-md border px-2 py-1">Close</button>

@@ -1,5 +1,7 @@
-import Link from 'next/link';
+'use client';
+
 import { HiArrowRight } from 'react-icons/hi2';
+import { LoadingLink, LinkSpinner } from '@/app/_components/LoadingLink';
 import { RemoteImage } from '@/app/_components/RemoteImage';
 import { productIcon, type ProductRow } from '@/lib/products-shared';
 
@@ -55,13 +57,19 @@ export function ProductCard({ product }: Props) {
           <div className="flex-1" />
         )}
 
-        <Link
+        <LoadingLink
           href={`/products/${product.id}`}
           className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-600"
+          loadingLabel={
+            <>
+              <LinkSpinner className="h-4 w-4" />
+              Loading…
+            </>
+          }
         >
           View Product detail
           <HiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </Link>
+        </LoadingLink>
       </div>
     </article>
   );

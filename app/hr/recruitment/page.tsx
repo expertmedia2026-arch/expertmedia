@@ -9,7 +9,7 @@ export default function HrRecruitmentPage() {
         title="Recruitment"
         description="Pipeline stages and open roles currently hiring."
       >
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <MiniStat label="Applicants" value={String(recruitmentPipeline[0].count)} />
           <MiniStat label="Open roles" value={String(openRoles.length)} />
         </div>

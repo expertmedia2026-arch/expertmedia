@@ -246,7 +246,7 @@ export default function ProductsAdminClient() {
   const publishedCount = items.filter((i) => i.published).length;
 
   return (
-    <div className="min-h-0 overflow-y-auto px-6 py-8 pb-16 sm:px-8">
+    <div className="min-h-0 overflow-y-auto px-4 py-6 pb-16 sm:px-8 sm:py-8">
       <div className="relative mb-8 overflow-hidden rounded-xl border border-gray-200 bg-gradient-to-br from-neutral-900 via-neutral-800 to-red-950 text-white shadow-lg">
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: headerPattern }} />
         <div className="relative flex flex-col gap-6 px-6 py-8 sm:px-10 sm:py-10 lg:flex-row lg:items-end lg:justify-between">

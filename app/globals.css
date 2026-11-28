@@ -44,6 +44,15 @@ body {
   }
 }
 
+@keyframes emsNavProgress {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
 /* Sliding background banner for hero */
 @keyframes heroSlide {
   0% { background-position: 0 0, 0 0; }

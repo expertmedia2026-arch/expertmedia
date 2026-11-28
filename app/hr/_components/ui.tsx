@@ -10,7 +10,7 @@ import type { LeaveStatus } from "@/lib/hr-sample";
 export function HrPage({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-full bg-gradient-to-b from-neutral-100 via-neutral-100 to-neutral-200/90 dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-900">
-      <div className="mx-auto max-w-6xl space-y-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">{children}</div>
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-8 sm:py-10 lg:px-10">{children}</div>
     </div>
   );
 }
@@ -27,7 +27,7 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-900 via-neutral-900 to-red-950 px-6 py-8 text-white shadow-lg sm:px-8">
+    <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-900 via-neutral-900 to-red-950 px-4 py-6 text-white shadow-lg sm:px-8 sm:py-8">
       <div className="absolute -right-16 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full bg-red-500/25 blur-3xl" />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
